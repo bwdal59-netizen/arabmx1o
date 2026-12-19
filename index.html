@@ -1,0 +1,1363 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0f4c4c">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="تسوق في دمشق">
+    <title>تسوق في دمشق | متجرك الشامل مع توصيل سريع</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Tajawal & Cairo -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Tajawal', 'Cairo', 'sans-serif'],
+                        display: ['Cairo', 'Tajawal', 'sans-serif'],
+                    },
+                    colors: {
+                        damascus: {
+                            teal: '#0f4c4c',
+                            dark: '#093333',
+                            light: '#166969',
+                            gold: '#c89b3c',
+                            goldLight: '#e4be6a',
+                            cream: '#faf7f2',
+                            sand: '#f2ece1',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Tajawal', 'Cairo', sans-serif;
+            background-color: #faf7f2;
+            color: #1f2937;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .damascus-pattern {
+            background-image: radial-gradient(#c89b3c 0.75px, transparent 0.75px), radial-gradient(#0f4c4c 0.75px, #0f4c4c 0.75px);
+            background-size: 28px 28px;
+            background-position: 0 0, 14px 14px;
+            background-color: #0f4c4c;
+        }
+        .hide-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .hide-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.35s ease-out forwards;
+        }
+        .glass-nav {
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col pb-24 md:pb-10">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed top-20 left-1/2 -translate-x-1/2 z-[100] flex flex-col gap-2 w-[90%] max-w-sm pointer-events-none"></div>
+
+    <!-- Top Navigation Bar -->
+    <header class="sticky top-0 z-40 glass-nav border-b border-damascus-gold/20 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+            <!-- Brand -->
+            <div class="flex items-center gap-2.5 cursor-pointer" onclick="scrollToTop()">
+                <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-damascus-teal to-damascus-dark flex items-center justify-center text-damascus-goldLight shadow-md border border-damascus-gold/30">
+                    <i class="fa-solid fa-mosque text-lg"></i>
+                </div>
+                <div>
+                    <h1 class="font-display font-extrabold text-lg sm:text-xl text-damascus-teal leading-tight">تسوق في دمشق</h1>
+                    <p class="text-[11px] text-gray-500 font-medium leading-none">توصيل سريع • دفع عبر شام كاش</p>
+                </div>
+            </div>
+
+            <!-- Search Bar (Desktop) -->
+            <div class="hidden md:flex flex-1 max-w-md mx-4 relative">
+                <i class="fa-solid fa-magnifying-glass absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-400"></i>
+                <input type="text" id="desktop-search" oninput="handleSearch(this.value)" placeholder="ابحث عن كهربائيات، حلويات شامية، عطور..." 
+                    class="w-full bg-damascus-cream/80 border border-gray-200 focus:border-damascus-gold focus:ring-2 focus:ring-damascus-gold/20 rounded-2xl py-2.5 pr-10 pl-4 text-sm outline-none transition">
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex items-center gap-2">
+                <!-- Currency Switcher -->
+                <div class="flex items-center bg-damascus-cream border border-damascus-gold/30 rounded-xl p-0.5 text-[11px] font-bold">
+                    <button type="button" id="curr-btn-both" onclick="setCurrencyMode('both')" class="px-2 py-1 rounded-lg bg-damascus-teal text-white transition">الكل</button>
+                    <button type="button" id="curr-btn-SYP" onclick="setCurrencyMode('SYP')" class="px-2 py-1 rounded-lg text-gray-600 hover:text-damascus-teal transition">ل.س</button>
+                    <button type="button" id="curr-btn-USD" onclick="setCurrencyMode('USD')" class="px-2 py-1 rounded-lg text-gray-600 hover:text-damascus-teal transition">$</button>
+                </div>
+                <!-- Exchange Rate Button -->
+                <button onclick="openExchangeRateModal()" title="تعديل سعر الصرف" class="flex items-center gap-1 bg-white hover:bg-damascus-gold/15 text-damascus-teal px-2.5 py-2 rounded-xl text-[11px] font-bold transition border border-damascus-gold/30 shadow-sm">
+                    <i class="fa-solid fa-coins text-damascus-gold"></i>
+                    <span id="header-rate-label" class="hidden lg:inline">1$ = 15,000 ل.س</span>
+                </button>
+                <!-- Add Product Button -->
+                <button onclick="openModal('add-product-modal')" class="hidden sm:flex items-center gap-1.5 bg-damascus-teal/10 hover:bg-damascus-teal hover:text-white text-damascus-teal px-3 py-2 rounded-xl text-xs font-bold transition">
+                    <i class="fa-solid fa-plus-circle"></i>
+                    <span>إضافة منتج</span>
+                </button>
+                <!-- Cart Button -->
+                <button onclick="openCart()" class="relative bg-damascus-teal hover:bg-damascus-light text-white px-3.5 py-2.5 rounded-2xl flex items-center gap-2 shadow-md transition active:scale-95">
+                    <i class="fa-solid fa-bag-shopping text-damascus-goldLight"></i>
+                    <span class="text-xs font-bold hidden sm:inline">السلة</span>
+                    <span id="header-cart-badge" class="bg-damascus-gold text-damascus-dark text-[11px] font-extrabold min-w-[20px] h-5 px-1 rounded-full flex items-center justify-center">0</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-5 space-y-6">
+
+        <!-- Hero Banner -->
+        <section class="relative overflow-hidden rounded-3xl bg-gradient-to-l from-damascus-dark via-damascus-teal to-damascus-light text-white p-6 sm:p-8 shadow-xl">
+            <div class="absolute -left-10 -bottom-10 w-56 h-56 rounded-full bg-damascus-gold/15 blur-2xl pointer-events-none"></div>
+            <div class="absolute right-6 top-4 text-damascus-gold/15 text-7xl sm:text-8xl pointer-events-none">
+                <i class="fa-solid fa-star-and-crescent"></i>
+            </div>
+            <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+                <div class="max-w-2xl space-y-3">
+                    <span class="inline-flex items-center gap-1.5 bg-white/15 backdrop-blur-sm text-damascus-goldLight text-xs font-bold px-3 py-1 rounded-full border border-damascus-gold/30">
+                        <i class="fa-solid fa-bolt"></i> خدمة توصيل موثوقة داخل جميع أحياء دمشق
+                    </span>
+                    <h2 class="font-display font-black text-2xl sm:text-4xl leading-snug">
+                        كل ما تحتاجه في دمشق <br class="hidden sm:inline">
+                        <span class="text-damascus-goldLight">بضغطة زر إلى باب بيتك</span>
+                    </h2>
+                    <p class="text-white/85 text-sm sm:text-base leading-relaxed">
+                        من الكهربائيات والحلويات الشامية الأصيلة إلى العطور والمواد الغذائية. اطلب أي منتج من المتجر أو أضف طلبك المخصص، وأتمم الدفع عبر <strong class="text-damascus-goldLight">شام كاش</strong> أولاً لضمان حجز مندوب التوصيل فوراً.
+                    </p>
+                    <div class="flex flex-wrap items-center gap-2.5 pt-2">
+                        <button onclick="openModal('custom-item-modal')" class="bg-damascus-gold hover:bg-damascus-goldLight text-damascus-dark font-extrabold text-sm px-5 py-2.5 rounded-2xl shadow-lg transition active:scale-95 flex items-center gap-2">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i>
+                            <span>اطلب منتج غير موجود</span>
+                        </button>
+                <div class="flex items-center justify-between gap-2 text-[11px]">
+                    <button type="button" onclick="setExchangeRate(14000)" class="flex-1 py-1.5 px-2.5 rounded-lg bg-damascus-sand hover:bg-damascus-gold/30 text-damascus-teal font-bold transition">14,000</button>
+                    <button type="button" onclick="setExchangeRate(15000)" class="flex-1 py-1.5 px-2.5 rounded-lg bg-damascus-sand hover:bg-damascus-gold/30 text-damascus-teal font-bold transition">15,000</button>
+                    <button type="button" onclick="setExchangeRate(16000)" class="flex-1 py-1.5 px-2.5 rounded-lg bg-damascus-sand hover:bg-damascus-gold/30 text-damascus-teal font-bold transition">16,000</button>
+                    <button type="button" onclick="setExchangeRate(17000)" class="flex-1 py-1.5 px-2.5 rounded-lg bg-damascus-sand hover:bg-damascus-gold/30 text-damascus-teal font-bold transition">17,000</button>
+                </div>
+                </div>
+
+                <!-- Mini Sham Cash Card inside Hero -->
+                <div class="bg-white/10 backdrop-blur-md border border-damascus-gold/40 rounded-2xl p-4 sm:p-5 md:w-80 shrink-0 shadow-inner">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-bold text-damascus-goldLight flex items-center gap-1.5">
+                            <i class="fa-solid fa-shield-halved"></i> الدفع المسبق عبر شام كاش
+                        </span>
+                        <span class="bg-emerald-500/20 text-emerald-200 text-[10px] font-bold px-2 py-0.5 rounded-full">نشط</span>
+                    </div>
+                    <p class="text-[11px] text-white/80 mb-2">يرجى التحويل أولاً لضمان تثبيت مندوب التوصيل:</p>
+                    <div class="bg-damascus-dark/70 rounded-xl p-2.5 flex items-center justify-between gap-2 border border-white/10">
+                        <code class="text-[11px] sm:text-xs font-mono text-damascus-goldLight truncate select-all" dir="ltr">ee3c281a2660e0f0ef4683f320fc9c15</code>
+                        <button onclick="copyShamCash()" title="نسخ" class="bg-damascus-gold text-damascus-dark w-8 h-8 rounded-lg flex items-center justify-center shrink-0 hover:bg-damascus-goldLight transition">
+                            <i class="fa-regular fa-copy"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Mobile Search Bar -->
+        <div class="md:hidden relative">
+            <i class="fa-solid fa-magnifying-glass absolute right-4 top-1/2 -translate-y-1/2 text-gray-400"></i>
+            <input type="text" id="mobile-search" oninput="handleSearch(this.value)" placeholder="ابحث عن منتج، صنف، حلويات، كهربائيات..." 
+                class="w-full bg-white border border-gray-200 focus:border-damascus-gold focus:ring-2 focus:ring-damascus-gold/20 rounded-2xl py-3 pr-11 pl-4 text-sm shadow-sm outline-none">
+        </div>
+
+        <!-- Category Filter Tabs -->
+        <section class="space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <h3 class="font-display font-bold text-lg text-damascus-teal flex items-center gap-2">
+                    <i class="fa-solid fa-layer-group text-damascus-gold"></i> تصفح حسب الصنف
+                    <span id="total-store-badge" class="text-[11px] font-bold bg-damascus-teal/10 text-damascus-teal px-2.5 py-0.5 rounded-full">2,500 صنف</span>
+                </h3>
+                <div class="flex items-center gap-2 flex-wrap">
+                    <!-- Sort Dropdown -->
+                    <div class="relative">
+                        <select id="sort-select" onchange="handleSort(this.value)" class="bg-white border border-gray-200 focus:border-damascus-gold rounded-xl px-3 py-1.5 text-xs font-bold text-gray-700 outline-none shadow-sm cursor-pointer">
+                            <option value="default">الترتيب: الافتراضي</option>
+                            <option value="price-asc">السعر: من الأقل للأعلى</option>
+                            <option value="price-desc">السعر: من الأعلى للأقل</option>
+                            <option value="rating-desc">الأعلى تقييماً</option>
+                            <option value="newest">الأحدث إضافة</option>
+                        </select>
+                    </div>
+                    <span id="product-count" class="text-xs font-bold text-gray-500 bg-white px-3 py-1.5 rounded-full border border-gray-200">2,500 منتج</span>
+                </div>
+            </div>
+            <div id="category-tabs" class="flex items-center gap-2.5 overflow-x-auto hide-scrollbar pb-1">
+                <!-- Generated by JS -->
+            </div>
+        </section>
+
+        <!-- Quick Custom Request Strip -->
+        <div class="bg-gradient-to-l from-amber-50 to-orange-50 border border-damascus-gold/35 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-2xl bg-damascus-gold/20 text-damascus-teal flex items-center justify-center shrink-0 text-xl">
+                    <i class="fa-solid fa-box-open"></i>
+                </div>
+                <div>
+                    <h4 class="font-display font-bold text-sm text-damascus-dark">هل تبحث عن منتج غير موجود في القائمة؟</h4>
+                    <p class="text-xs text-gray-600">يمكنك إضافة أي غرض من أي محل في دمشق (أدوية، كهربائيات، مستلزمات، هدايا) إلى سلتك مباشرة.</p>
+                </div>
+            </div>
+            <button onclick="openModal('custom-item-modal')" class="bg-damascus-teal hover:bg-damascus-light text-white text-xs font-bold px-4 py-2.5 rounded-xl shrink-0 transition shadow-sm flex items-center justify-center gap-2">
+                <i class="fa-solid fa-plus"></i>
+                <span>إضافة طلب مخصص للسلة</span>
+            </button>
+        </div>
+
+        <!-- Products Grid -->
+        <section>
+            <div id="products-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5">
+                <!-- Generated by JS -->
+            </div>
+            <!-- Empty State -->
+            <div id="empty-state" class="hidden text-center py-14 bg-white rounded-3xl border border-dashed border-gray-300 mt-4">
+                <div class="text-5xl mb-3">🔍</div>
+                <h4 class="font-display font-bold text-lg text-gray-700">لم نجد منتجات مطابقة لبحثك</h4>
+                <p class="text-sm text-gray-500 mt-1 mb-4">يمكنك طلب هذا المنتج بشكل مخصص وسنقوم بتأمينه لك داخل دمشق.</p>
+                <button onclick="openModal('custom-item-modal')" class="bg-damascus-gold text-damascus-dark font-bold text-sm px-5 py-2.5 rounded-xl shadow hover:bg-damascus-goldLight transition">
+                    <i class="fa-solid fa-plus ml-1"></i> طلب المنتج الآن
+                </button>
+            </div>
+            <!-- Pagination Controls -->
+            <div id="pagination-controls" class="mt-8 flex flex-col sm:flex-row items-center justify-between gap-4 bg-white p-4 rounded-2xl border border-damascus-gold/20 shadow-sm">
+                <div id="pagination-info" class="text-xs font-bold text-gray-600">عرض 1 - 24 من أصل 2,500 منتج</div>
+                <div id="pagination-buttons" class="flex items-center gap-1.5 flex-wrap justify-center">
+                    <!-- Generated by JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- How it works -->
+        <section class="bg-white rounded-3xl p-6 border border-damascus-gold/20 shadow-sm mt-8">
+            <h3 class="font-display font-bold text-lg text-damascus-teal mb-5 text-center">كيف يعمل متجر تسوق في دمشق؟</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-center">
+                <div class="p-4 rounded-2xl bg-damascus-cream/70">
+                    <div class="w-12 h-12 mx-auto rounded-2xl bg-damascus-teal text-damascus-goldLight flex items-center justify-center text-xl mb-3 shadow">
+                        <i class="fa-solid fa-cart-plus"></i>
+                    </div>
+                    <h4 class="font-bold text-sm text-damascus-dark mb-1">1. اختر أو اطلب منتجاتك</h4>
+                    <p class="text-xs text-gray-600 leading-relaxed">تصفح الأقسام أو أضف أي منتج مخصص من أي صنف داخل سلة التسوق.</p>
+                </div>
+                <div class="p-4 rounded-2xl bg-damascus-cream/70">
+                    <div class="w-12 h-12 mx-auto rounded-2xl bg-damascus-gold text-damascus-dark flex items-center justify-center text-xl mb-3 shadow">
+                        <i class="fa-solid fa-wallet"></i>
+                    </div>
+                    <h4 class="font-bold text-sm text-damascus-dark mb-1">2. ادفع عبر شام كاش أولاً</h4>
+                    <p class="text-xs text-gray-600 leading-relaxed">انسخ عنوان المحفظة وحوّل المبلغ وأدخل رقم عملية التحويل لضمان حجز المندوب.</p>
+                </div>
+                <div class="p-4 rounded-2xl bg-damascus-cream/70">
+                    <div class="w-12 h-12 mx-auto rounded-2xl bg-emerald-600 text-white flex items-center justify-center text-xl mb-3 shadow">
+                        <i class="fa-solid fa-motorcycle"></i>
+                    </div>
+                    <h4 class="font-bold text-sm text-damascus-dark mb-1">3. توصيل سريع لباب منزلك</h4>
+                    <p class="text-xs text-gray-600 leading-relaxed">ينطلق مندوبنا فوراً لتسليم طلبك إلى العنوان الكامل المسجل في دمشق.</p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="mt-12 border-t border-damascus-gold/20 bg-white/80 py-6 text-center text-xs text-gray-500 px-4">
+        <p class="font-bold text-damascus-teal mb-1">تسوق في دمشق © 2026 — جميع الحقوق محفوظة</p>
+        <p class="flex items-center justify-center gap-1.5 flex-wrap">
+            <span>عنوان شام كاش الرسمي:</span>
+            <code dir="ltr" class="bg-damascus-sand text-damascus-dark px-2 py-0.5 rounded font-mono font-bold">ee3c281a2660e0f0ef4683f320fc9c15</code>
+        </p>
+    </footer>
+
+    <!-- Mobile Bottom Navigation Bar -->
+    <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 glass-nav border-t border-gray-200 px-2 py-2 flex items-center justify-around shadow-[0_-4px_20px_rgba(0,0,0,0.06)]">
+        <button onclick="scrollToTop()" class="flex flex-col items-center gap-0.5 text-damascus-teal px-3 py-1 rounded-xl">
+            <i class="fa-solid fa-store text-lg"></i>
+            <span class="text-[10px] font-bold">المتجر</span>
+        </button>
+        <button onclick="openModal('custom-item-modal')" class="flex flex-col items-center gap-0.5 text-gray-600 hover:text-damascus-teal px-3 py-1 rounded-xl">
+            <i class="fa-solid fa-wand-magic-sparkles text-lg text-damascus-gold"></i>
+            <span class="text-[10px] font-bold">طلب مخصص</span>
+        </button>
+        <button onclick="openCart()" class="relative -mt-5 bg-damascus-teal text-white w-14 h-14 rounded-2xl shadow-lg border-4 border-white flex items-center justify-center active:scale-95 transition">
+            <i class="fa-solid fa-bag-shopping text-xl text-damascus-goldLight"></i>
+            <span id="mobile-cart-badge" class="absolute -top-1 -left-1 bg-damascus-gold text-damascus-dark text-[10px] font-extrabold min-w-[20px] h-5 px-1 rounded-full flex items-center justify-center border-2 border-white">0</span>
+        </button>
+        <button onclick="openModal('add-product-modal')" class="flex flex-col items-center gap-0.5 text-gray-600 hover:text-damascus-teal px-3 py-1 rounded-xl">
+            <i class="fa-solid fa-plus-circle text-lg"></i>
+            <span class="text-[10px] font-bold">أضف منتج</span>
+        </button>
+        <button onclick="openModal('install-modal')" class="flex flex-col items-center gap-0.5 text-gray-600 hover:text-damascus-teal px-3 py-1 rounded-xl">
+            <i class="fa-solid fa-download text-lg"></i>
+            <span class="text-[10px] font-bold">تثبيت</span>
+        </button>
+    </nav>
+
+    <!-- ================= SLIDE-OVER CART DRAWER ================= -->
+    <div id="cart-overlay" class="fixed inset-0 z-50 hidden">
+        <div onclick="closeCart()" class="absolute inset-0 bg-black/50 backdrop-blur-sm transition-opacity"></div>
+        <div class="absolute inset-y-0 left-0 w-full max-w-md bg-white shadow-2xl flex flex-col animate-fade-in">
+            <!-- Cart Header -->
+            <div class="p-4 bg-damascus-teal text-white flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <i class="fa-solid fa-bag-shopping text-damascus-goldLight text-xl"></i>
+                    <div>
+                        <h3 class="font-display font-bold text-base">سلة التسوق</h3>
+                        <p id="cart-subtitle" class="text-[11px] text-white/80">0 منتجات مختارة</p>
+                    </div>
+                </div>
+                <button onclick="closeCart()" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <!-- Cart Items List -->
+            <div id="cart-items-container" class="flex-1 overflow-y-auto p-4 space-y-3 bg-damascus-cream/50">
+                <!-- Populated by JS -->
+            </div>
+
+            <!-- Cart Footer / Summary -->
+            <div class="p-4 bg-white border-t border-gray-200 space-y-3 shadow-[0_-4px_15px_rgba(0,0,0,0.04)]">
+                <button onclick="closeCart(); openModal('custom-item-modal')" class="w-full py-2 rounded-xl border border-dashed border-damascus-gold text-damascus-teal text-xs font-bold hover:bg-damascus-sand/60 transition flex items-center justify-center gap-1.5">
+                    <i class="fa-solid fa-plus"></i> إضافة منتج مخصص / غير موجود بالمتجر
+                </button>
+                <div class="space-y-1.5 text-sm">
+                    <div class="flex justify-between text-gray-600">
+                        <span>المجموع الفرعي:</span>
+                        <span id="cart-subtotal" class="font-bold">0 ل.س</span>
+                    </div>
+                    <div class="flex justify-between text-gray-600">
+                        <span>رسوم التوصيل داخل دمشق:</span>
+                        <span id="cart-delivery" class="font-bold">15,000 ل.س</span>
+                    </div>
+                    <div class="flex justify-between text-base font-extrabold text-damascus-teal pt-2 border-t border-gray-100">
+                        <span>الإجمالي المطلوب:</span>
+                        <span id="cart-total">0 ل.س</span>
+                    </div>
+                </div>
+                <button id="checkout-btn" onclick="openCheckout()" class="w-full bg-damascus-teal hover:bg-damascus-light disabled:opacity-50 disabled:cursor-not-allowed text-white font-bold py-3.5 rounded-2xl shadow-lg transition flex items-center justify-center gap-2">
+                    <span>متابعة الطلب والدفع عبر شام كاش</span>
+                    <i class="fa-solid fa-arrow-left"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= CHECKOUT MODAL (SHAM CASH) ================= -->
+    <div id="checkout-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-3 sm:p-5">
+        <div onclick="closeModal('checkout-modal')" class="absolute inset-0 bg-black/60 backdrop-blur-sm"></div>
+        <div class="relative z-10 w-full max-w-2xl bg-white rounded-3xl shadow-2xl max-h-[92vh] flex flex-col overflow-hidden animate-fade-in">
+            <!-- Header -->
+            <div class="p-4 sm:p-5 bg-gradient-to-l from-damascus-dark to-damascus-teal text-white flex items-center justify-between shrink-0">
+                <div>
+                    <h3 class="font-display font-bold text-lg flex items-center gap-2">
+                        <i class="fa-solid fa-shield-halved text-damascus-goldLight"></i>
+                        تأكيد الطلب والدفع عبر شام كاش
+                    </h3>
+                    <p class="text-xs text-white/80">أكمل بياناتك وأدخل رقم التحويل لحجز مندوب التوصيل</p>
+                </div>
+                <button onclick="closeModal('checkout-modal')" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Form Body -->
+            <form id="checkout-form" onsubmit="submitOrder(event)" class="overflow-y-auto p-4 sm:p-6 space-y-5 flex-1">
+                <!-- Mandatory Sham Cash Payment Box -->
+                <div class="bg-amber-50 border-2 border-damascus-gold rounded-2xl p-4 space-y-3">
+                    <div class="flex items-start gap-2.5">
+                        <div class="w-9 h-9 rounded-xl bg-damascus-gold text-damascus-dark flex items-center justify-center shrink-0 mt-0.5">
+                            <i class="fa-solid fa-triangle-exclamation"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-display font-bold text-sm text-damascus-dark">الدفع عبر شام كاش أولاً (إلزامي)</h4>
+                            <p class="text-xs text-gray-700 leading-relaxed">
+                                يرجى إتمام الدفع عبر شام كاش أولاً لضمان حجز مندوب التوصيل وتأكيد الطلب. المبلغ المطلوب تحويله:
+                                <strong id="checkout-total-badge" class="text-damascus-teal font-extrabold text-sm">0 ل.س</strong>
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-xl p-3 border border-damascus-gold/40 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div class="min-w-0">
+                            <span class="block text-[10px] font-bold text-gray-500 mb-0.5">عنوان محفظة شام كاش:</span>
+                            <code dir="ltr" class="text-xs sm:text-sm font-mono font-bold text-damascus-dark break-all select-all">ee3c281a2660e0f0ef4683f320fc9c15</code>
+                        </div>
+                        <button type="button" onclick="copyShamCash()" class="bg-damascus-teal hover:bg-damascus-light text-white text-xs font-bold px-3.5 py-2.5 rounded-xl shrink-0 transition flex items-center justify-center gap-1.5">
+                            <i class="fa-regular fa-copy text-damascus-goldLight"></i>
+                            <span>نسخ عنوان شام كاش</span>
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                        <div>
+                            <label class="block text-xs font-bold text-gray-700 mb-1">رقم عملية التحويل (شام كاش) <span class="text-red-500">*</span></label>
+                            <input type="text" id="tx-ref" required placeholder="مثال: SC-984512" 
+                                class="w-full bg-white border border-gray-300 focus:border-damascus-teal focus:ring-2 focus:ring-damascus-teal/20 rounded-xl px-3.5 py-2.5 text-sm outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-gray-700 mb-1">صورة إيصال التحويل (اختياري)</label>
+                            <input type="file" id="tx-receipt" accept="image/*" onchange="previewReceipt(event)"
+                                class="w-full bg-white border border-gray-300 rounded-xl px-3 py-2 text-xs file:ml-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:bg-damascus-teal/10 file:text-damascus-teal file:font-bold">
+                        </div>
+                    </div>
+                    <div id="receipt-preview-box" class="hidden items-center gap-3 bg-white p-2 rounded-xl border border-gray-200">
+                        <img id="receipt-preview-img" src="" alt="معاينة الإيصال" class="w-12 h-12 rounded-lg object-cover border">
+                        <span class="text-xs font-bold text-emerald-700 flex items-center gap-1"><i class="fa-solid fa-circle-check"></i> تم إرفاق صورة الإيصال بنجاح</span>
+                    </div>
+                </div>
+
+                <!-- Customer Delivery Form -->
+                <div class="space-y-3">
+                    <h4 class="font-display font-bold text-sm text-damascus-teal border-b border-gray-100 pb-2">بيانات التواصل والعنوان الكامل في دمشق</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-gray-700 mb-1">الاسم الكامل <span class="text-red-500">*</span></label>
+                            <input type="text" id="cust-name" required placeholder="الاسم والكنية" 
+                                class="w-full bg-gray-50 border border-gray-200 focus:border-damascus-teal focus:bg-white rounded-xl px-3.5 py-2.5 text-sm outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-gray-700 mb-1">رقم التواصل (واتساب / اتصال) <span class="text-red-500">*</span></label>
+                            <input type="tel" id="cust-phone" required placeholder="09XX XXX XXX" dir="ltr"
+                                class="w-full bg-gray-50 border border-gray-200 focus:border-damascus-teal focus:bg-white rounded-xl px-3.5 py-2.5 text-sm outline-none text-right">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 mb-1">العنوان الكامل (المنطقة، الشارع، البناء، الطابق) <span class="text-red-500">*</span></label>
+                        <textarea id="cust-address" required rows="2" placeholder="مثال: دمشق، المزة فيلات شرقية، شارع الجلاء، بناء رقم 12، طابق 3" 
+                            class="w-full bg-gray-50 border border-gray-200 focus:border-damascus-teal focus:bg-white rounded-xl px-3.5 py-2.5 text-sm outline-none resize-none"></textarea>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 mb-1">ملاحظات إضافية للمندوب (اختياري)</label>
+                        <input type="text" id="cust-notes" placeholder="مثال: يرجى الاتصال قبل الوصول بـ 10 دقائق" 
+                            class="w-full bg-gray-50 border border-gray-200 focus:border-damascus-teal focus:bg-white rounded-xl px-3.5 py-2.5 text-sm outline-none">
+                    </div>
+                </div>
+
+                <!-- Submit Button -->
+                <button type="submit" class="w-full bg-gradient-to-l from-damascus-teal to-damascus-light hover:from-damascus-dark hover:to-damascus-teal text-white font-extrabold py-3.5 rounded-2xl shadow-lg transition flex items-center justify-center gap-2 text-sm">
+                    <i class="fa-solid fa-check-double text-damascus-goldLight"></i>
+                    <span>تأكيد الطلب وحجز مندوب التوصيل</span>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ================= ORDER SUCCESS / RECEIPT MODAL ================= -->
+    <div id="receipt-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+        <div onclick="closeModal('receipt-modal')" class="absolute inset-0 bg-black/60 backdrop-blur-sm"></div>
+        <div class="relative z-10 w-full max-w-lg bg-white rounded-3xl shadow-2xl overflow-hidden max-h-[92vh] flex flex-col animate-fade-in">
+            <div class="bg-emerald-600 text-white p-6 text-center">
+                <div class="w-16 h-16 bg-white/20 rounded-full mx-auto flex items-center justify-center text-3xl mb-3 shadow-inner">
+                    <i class="fa-solid fa-circle-check"></i>
+                </div>
+                <h3 class="font-display font-extrabold text-xl">تم استلام طلبك بنجاح!</h3>
+                <p class="text-emerald-100 text-xs mt-1">تم تأكيد حجز مندوب التوصيل وجاري التحقق من حوالة شام كاش</p>
+            </div>
+            <div id="receipt-content" class="p-5 overflow-y-auto space-y-4 text-sm">
+                <!-- Populated by JS -->
+            </div>
+            <div class="p-4 border-t border-gray-100 bg-gray-50 flex gap-2">
+                <button onclick="copyReceiptText()" class="flex-1 bg-damascus-sand hover:bg-damascus-gold/30 text-damascus-teal font-bold py-2.5 rounded-xl text-xs transition flex items-center justify-center gap-1.5">
+                    <i class="fa-regular fa-copy"></i> نسخ تفاصيل الطلب
+                </button>
+                <button onclick="closeModal('receipt-modal')" class="flex-1 bg-damascus-teal hover:bg-damascus-light text-white font-bold py-2.5 rounded-xl text-xs transition">
+                    العودة للمتجر
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= CUSTOM ITEM REQUEST MODAL ================= -->
+    <div id="custom-item-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+        <div onclick="closeModal('custom-item-modal')" class="absolute inset-0 bg-black/60 backdrop-blur-sm"></div>
+        <div class="relative z-10 w-full max-w-md bg-white rounded-3xl shadow-2xl overflow-hidden animate-fade-in">
+            <div class="p-4 bg-damascus-teal text-white flex items-center justify-between">
+                <h3 class="font-display font-bold text-base flex items-center gap-2">
+                    <i class="fa-solid fa-wand-magic-sparkles text-damascus-goldLight"></i>
+                    طلب منتج مخصص / غير موجود
+                </h3>
+                <button onclick="closeModal('custom-item-modal')" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <form onsubmit="addCustomItemToCart(event)" class="p-5 space-y-3.5">
+                <p class="text-xs text-gray-600 bg-damascus-cream p-3 rounded-xl border border-damascus-gold/25">
+                    أضف أي منتج تريده من أي صنف في دمشق (كهربائيات، حلويات من محل معين، مستلزمات منزلية، إلخ) وسيتم إضافته لسلتك.
+                </p>
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 mb-1">اسم المنتج المطلوب <span class="text-red-500">*</span></label>
+                    <input type="text" id="custom-name" required placeholder="مثال: علبة حلويات مشكلة من محل محدد" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-2.5 text-sm outline-none focus:border-damascus-teal">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 mb-1">الصنف</label>
+                        <select id="custom-category" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2.5 text-sm outline-none focus:border-damascus-teal">
+                            <option value="طلب مخصص">طلب مخصص</option>
+                            <option value="كهربائيات">كهربائيات</option>
+                            <option value="حلويات شامية">حلويات شامية</option>
+                            <option value="أزياء ومستلزمات">أزياء ومستلزمات</option>
+                            <option value="مواد غذائية">مواد غذائية</option>
+                            <option value="عطور وعناية">عطور وعناية</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 mb-1">السعر التقديري (ل.س) <span class="text-red-500">*</span></label>
+                        <input type="number" id="custom-price" required min="1000" step="1000" placeholder="50000" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-2.5 text-sm outline-none focus:border-damascus-teal">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 mb-1">تفاصيل إضافية (الوزن، اللون، المحل...)</label>
+                    <textarea id="custom-notes" rows="2" placeholder="اكتب أي تفاصيل تساعد المندوب على إحضار الطلب بدقة" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-2 text-sm outline-none focus:border-damascus-teal resize-none"></textarea>
+                </div>
+                <button type="submit" class="w-full bg-damascus-gold hover:bg-damascus-goldLight text-damascus-dark font-extrabold py-3 rounded-xl shadow transition flex items-center justify-center gap-2 text-sm">
+                    <i class="fa-solid fa-cart-plus"></i> إضافة الطلب إلى السلة
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ================= ADMIN: ADD NEW PRODUCT MODAL ================= -->
+    <div id="add-product-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+        <div onclick="closeModal('add-product-modal')" class="absolute inset-0 bg-black/60 backdrop-blur-sm"></div>
+        <div class="relative z-10 w-full max-w-md bg-white rounded-3xl shadow-2xl overflow-hidden animate-fade-in">
+            <div class="p-4 bg-damascus-dark text-white flex items-center justify-between">
+                <h3 class="font-display font-bold text-base flex items-center gap-2">
+                    <i class="fa-solid fa-plus-circle text-damascus-goldLight"></i>
+                    إضافة منتج جديد للمتجر
+                </h3>
+                <button onclick="closeModal('add-product-modal')" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <form onsubmit="addNewStoreProduct(event)" class="p-5 space-y-3.5">
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 mb-1">اسم المنتج <span class="text-red-500">*</span></label>
+                    <input type="text" id="new-prod-name" required placeholder="مثال: مكواة بخار عمودية" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-2.5 text-sm outline-none focus:border-damascus-teal">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 mb-1">القسم <span class="text-red-500">*</span></label>
+                        <select id="new-prod-cat" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2.5 text-sm outline-none focus:border-damascus-teal">
+                            <option value="كهربائيات">كهربائيات</option>
+                            <option value="حلويات شامية">حلويات شامية</option>
+                            <option value="أزياء ومستلزمات">أزياء ومستلزمات</option>
+                            <option value="مواد غذائية">مواد غذائية</option>
+                            <option value="عطور وعناية">عطور وعناية</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 mb-1">السعر (ل.س) <span class="text-red-500">*</span></label>
+                        <input type="number" id="new-prod-price" required min="1000" step="1000" placeholder="120000" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-2.5 text-sm outline-none focus:border-damascus-teal">
+                    </div>
+                </div>
+                <div class="grid grid-cols-3 gap-3">
+                    <div class="col-span-1">
+                        <label class="block text-xs font-bold text-gray-700 mb-1">أيقونة / إيموجي</label>
+                        <input type="text" id="new-prod-emoji" value="📦" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2 text-center text-lg outline-none">
+                    </div>
+                    <div class="col-span-2">
+                        <label class="block text-xs font-bold text-gray-700 mb-1">رابط صورة (اختياري)</label>
+                        <input type="url" id="new-prod-img" placeholder="https://..." dir="ltr" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2.5 text-xs outline-none">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 mb-1">وصف مختصر للمنتج</label>
+                    <textarea id="new-prod-desc" rows="2" placeholder="اكتب مواصفات المنتج وجودته..." class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3.5 py-2 text-sm outline-none resize-none"></textarea>
+                </div>
+                <button type="submit" class="w-full bg-damascus-teal hover:bg-damascus-light text-white font-bold py-3 rounded-xl shadow transition flex items-center justify-center gap-2 text-sm">
+                    <i class="fa-solid fa-cloud-arrow-up"></i> نشر المنتج في المتجر الآن
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ================= INSTALL APP (PWA) HINT MODAL ================= -->
+    <div id="install-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+        <div onclick="closeModal('install-modal')" class="absolute inset-0 bg-black/60 backdrop-blur-sm"></div>
+        <div class="relative z-10 w-full max-w-md bg-white rounded-3xl shadow-2xl overflow-hidden animate-fade-in">
+            <div class="p-5 bg-gradient-to-l from-damascus-teal to-damascus-dark text-white text-center relative">
+                <button onclick="closeModal('install-modal')" class="absolute left-4 top-4 w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+                <div class="w-14 h-14 mx-auto rounded-2xl bg-damascus-gold text-damascus-dark flex items-center justify-center text-2xl mb-2 shadow-lg">
+                    <i class="fa-solid fa-mobile-screen-button"></i>
+                </div>
+                <h3 class="font-display font-bold text-lg">تثبيت تطبيق "تسوق في دمشق"</h3>
+                <p class="text-xs text-white/80">احصل على تجربة سريعة كالتطبيقات الأصلية على جوالك</p>
+            </div>
+            <div class="p-5 space-y-4 text-sm">
+                <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3.5">
+                    <h4 class="font-bold text-emerald-900 flex items-center gap-2 mb-1.5">
+                        <i class="fa-brands fa-android text-lg text-emerald-600"></i> على أجهزة أندرويد (Chrome):
+                    </h4>
+                    <ol class="text-xs text-emerald-800 space-y-1 list-decimal list-inside leading-relaxed">
+                        <li>اضغط على قائمة النقاط الثلاث <strong>(⋮)</strong> أعلى المتصفح.</li>
+                        <li>اختر <strong>"تثبيت التطبيق"</strong> أو <strong>"الإضافة إلى الشاشة الرئيسية"</strong>.</li>
+                        <li>اضغط تأكيد ليظهر التطبيق مع أيقونات جوالك.</li>
+                    </ol>
+                </div>
+                <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5">
+                    <h4 class="font-bold text-slate-900 flex items-center gap-2 mb-1.5">
+                        <i class="fa-brands fa-apple text-lg text-slate-700"></i> على أجهزة آيفون (Safari):
+                    </h4>
+                    <ol class="text-xs text-slate-700 space-y-1 list-decimal list-inside leading-relaxed">
+                        <li>اضغط على زر المشاركة <strong>(Share)</strong> أسفل الشاشة.</li>
+                        <li>مرر للأسفل واختر <strong>"إضافة إلى الصفحة الرئيسية" (Add to Home Screen)</strong>.</li>
+                        <li>اضغط <strong>"إضافة"</strong> أعلى الشاشة.</li>
+                    </ol>
+                </div>
+                <button onclick="closeModal('install-modal')" class="w-full bg-damascus-teal text-white font-bold py-2.5 rounded-xl text-sm">فهمت، شكراً</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= EXCHANGE RATE MODAL ================= -->
+    <div id="exchange-rate-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+        <div onclick="closeModal('exchange-rate-modal')" class="absolute inset-0 bg-black/60 backdrop-blur-sm"></div>
+        <div class="relative z-10 w-full max-w-sm bg-white rounded-3xl shadow-2xl overflow-hidden animate-fade-in">
+            <div class="p-4 bg-damascus-teal text-white flex items-center justify-between">
+                <h3 class="font-display font-bold text-base flex items-center gap-2">
+                    <i class="fa-solid fa-coins text-damascus-goldLight"></i>
+                    تعديل سعر صرف الدولار
+                </h3>
+                <button onclick="closeModal('exchange-rate-modal')" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <form onsubmit="saveExchangeRate(event)" class="p-5 space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 mb-1.5">سعر صرف 1 دولار أمريكي بالليرة السورية (ل.س)</label>
+                    <input type="number" id="exchange-rate-input" required min="1000" step="100" value="15000"
+                        class="w-full bg-gray-50 border border-gray-300 focus:border-damascus-teal focus:ring-2 focus:ring-damascus-teal/20 rounded-xl px-4 py-3 text-base font-extrabold text-center text-damascus-teal outline-none">
+                </div>
+                <div class="grid grid-cols-4 gap-2 text-xs">
+                    <button type="button" onclick="applyQuickRate(14000)" class="py-2 rounded-xl bg-damascus-sand hover:bg-damascus-gold/30 text-damascus-teal font-bold transition">14,000</button>
+                    <button type="button" onclick="applyQuickRate(15000)" class="py-2 rounded-xl bg-damascus-sand hover:bg-damascus-gold/30 text-damascus-teal font-bold transition">15,000</button>
+                    <button type="button" onclick="applyQuickRate(16000)" class="py-2 rounded-xl bg-damascus-sand hover:bg-damascus-gold/30 text-damascus-teal font-bold transition">16,000</button>
+                    <button type="button" onclick="applyQuickRate(17000)" class="py-2 rounded-xl bg-damascus-sand hover:bg-damascus-gold/30 text-damascus-teal font-bold transition">17,000</button>
+                </div>
+                <button type="submit" class="w-full bg-damascus-teal hover:bg-damascus-light text-white font-bold py-3 rounded-xl shadow transition text-sm">
+                    حفظ وتحديث جميع الأسعار
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // ================= CONFIGURATION & INITIAL DATA =================
+        const SHAM_CASH_ADDRESS = "ee3c281a2660e0f0ef4683f320fc9c15";
+        const DELIVERY_FEE = 15000; // ل.س
+        let exchangeRate = 15000; // 1 USD = 15,000 SYP
+        let currencyMode = 'both'; // 'both' | 'SYP' | 'USD'
+
+        const CATEGORIES = [
+            { id: 'الكل', label: 'الكل', icon: 'fa-border-all', color: 'from-damascus-teal to-damascus-dark' },
+            { id: 'كهربائيات', label: 'كهربائيات وإلكترونيات', icon: 'fa-plug', color: 'from-sky-50 to-blue-100' },
+            { id: 'حلويات شامية', label: 'حلويات شامية', icon: 'fa-cake-candles', color: 'from-amber-50 to-orange-100' },
+            { id: 'أزياء ومستلزمات', label: 'أزياء ومستلزمات', icon: 'fa-shirt', color: 'from-rose-50 to-pink-100' },
+            { id: 'مواد غذائية', label: 'مواد غذائية', icon: 'fa-jar', color: 'from-emerald-50 to-teal-100' },
+            { id: 'عطور وعناية', label: 'عطور وعناية', icon: 'fa-spray-can-sparkles', color: 'from-purple-50 to-fuchsia-100' }
+        ];
+
+        // ================= SMART DATA GENERATOR (500 ITEMS PER CATEGORY = 2,500 ITEMS) =================
+        function generateProductsDatabase() {
+            const db = [];
+            let idCounter = 1;
+
+            const badgesList = ['', '', '', 'الأكثر مبيعاً', 'عرض خاص', 'جديد', 'مطلوب جداً', 'جودة ممتازة', 'توصيل سريع'];
+
+            const blueprints = {
+                'كهربائيات': {
+                    items: ['غلاية كهربائية ستانلس', 'مروحة شحن محمولة', 'سماعات لاسلكية Bluetooth', 'خلاط ومحضرة طعام', 'مكواة بخار عمودية', 'شاحن متنقل باور بانك', 'مصباح طوارئ LED', 'مكنسة كهربائية لاسلكية', 'تلفاز ذكي LED', 'راوتر واي فاي محمول', 'سخان مياه كهربائي', 'مطحنة قهوة وتوابل', 'مكبر صوت بلوتوث', 'كاميرا مراقبة ذكية', 'مجفف شعر احترافي', 'ماكينة حلاقة كهربائية', 'قلاية هوائية صحية', 'محمصة خبز كهربائية', 'ساعة ذكية مقاومة للماء', 'لوحة شمسية صغيرة للشحن'],
+                    brands: ['سامسونج', 'شاومي', 'فيليبس', 'توشيبا', 'إل جي', 'بوش', 'تيفال', 'سوني', 'هواوي', 'براون', 'أنكر', 'سوكاني', 'كاسيو', 'باناسونيك', 'هيتاشي'],
+                    specs: ['بضمان سنة كاملة', 'أداء عالي وتوفير للطاقة', 'بطارية تدوم طويلاً', 'تصميم عصري ومتين', 'شحن سريع USB-C', 'جودة أصلية وموثوقة', 'مناسب للمنزل والمكتب', 'صناعة متقنة ومتينة', 'مع ملحقات إضافية', 'تقنية حديثة 2026'],
+                    emojis: ['🫖', '🌀', '🎧', '🥤', '🔌', '🔋', '💡', '📺', '📱', '⌚', '🎙️', '💻', '🖨️', '📷', '⚡'],
+                    minPrice: 45000, maxPrice: 1200000
+                },
+                'حلويات شامية': {
+                    items: ['بقلاوة بالفستق الحلبي', 'مبرومة شامية بالفستق', 'برازق شامية بالسمسم', 'غريبة دمشقية بالسمن', 'كنافة نابلسية بالجبن', 'هريسة نبكية بالسمن العربي', 'معمول فستق حلبي', 'معمول جوز وتمر', 'وربات بالقشطة الطازجة', 'شعيبيات بالفستق والقشطة', 'بلورية شامية ناعمة', 'عش البلبل بالفستق', 'أساور الست المحشوة', 'راحة شامية بالمستكة', 'ملبن بالفستق الحلبي', 'نوجا دمشقية فاخرة', 'كول وشكور بالفستق', 'مدلوقة شامية بالقشطة', 'حلاوة الجبن الحماصنة', 'بسبوسة شامية باللوز'],
+                    brands: ['حلويات السلطان', 'مخابز الشام', 'قصر الحلويات', 'ضيافة دمشق', 'الأصيل الدمشقي', 'حلويات الياسمين', 'باب توما', 'الشام العتيقة', 'حلاوة الفيحاء', 'الميدان الأصيل'],
+                    specs: ['1 كغ - طازج يومياً', 'نصف كغ - سمن عربي أصلي', 'علبة هدايا فاخرة 750 غ', 'محشوة بأجود فستق حلبي', 'تحضير يدوي على الطريقة الشامية', 'مقرمشة وهشة ولذيذة', 'مناسبة للضيافة والمناسبات', '250 غ - تغليف محكم', '1.5 كغ - عائلي مميز', 'خالية من المواد الحافظة'],
+                    emojis: ['🥮', '🍯', '🍪', '🥠', '🍰', '🧁', '🍩', '🍮', '🍬', '🍫'],
+                    minPrice: 35000, maxPrice: 480000
+                },
+                'أزياء ومستلزمات': {
+                    items: ['شال نسائي دمشقي فاخر', 'حقيبة يد جلدية عصرية', 'قميص قطني كاجوال', 'جاكيت شتوي مبطن', 'حذاء رياضي مريح', 'بنطال جينز كلاسيكي', 'فستان صيفي أنيق', 'ساعة يد رسمية فاخرة', 'نظارة شمسية مستقطبة', 'محفظة جلد طبيعي', 'وشاح صوفي دافئ', 'بيجامة قطنية ناعمة', 'عباية شرقية مطرزة', 'كنزة صوفية محاكة', 'حقيبة ظهر عملية', 'حزام جلد طبيعي', 'طقم رياضي مريح', 'قبعة شتوية أنيقة', 'جوارب قطنية (طقم 6)', 'منديل حريري مزخرف'],
+                    brands: ['أزياء الفيحاء', 'دمشق ستايل', 'الأناقة الشامية', 'قطن سوري أصلي', 'بوتيك الياسمين', 'كلاسيك', 'مودرن وير', 'نخبة دمشق', 'رويال فاشن', 'ستار'],
+                    specs: ['قماش قطني 100%', 'متوفر بجميع المقاسات', 'تصميم عصري وأنيق', 'ألوان ثابتة ومريحة', 'خياطة متينة وعالية الجودة', 'مناسب للخروج اليومي', 'موديل موسم 2026', 'ملمس ناعم ومريح للجلد', 'إطلالة رسمية وكاجوال', 'تغليف أنيق للإهداء'],
+                    emojis: ['🧣', '👜', '👕', '🧥', '👟', '👖', '👗', '🕶️', '👛', '🧢', '🧦', '🎒'],
+                    minPrice: 40000, maxPrice: 450000
+                },
+                'مواد غذائية': {
+                    items: ['زيت زيتون سوري بكر', 'زعتر حلبي فاخر بالسمسم', 'قهوة عربية بالهيل', 'دبس رمان طبيعي', 'مربى تين شامي', 'مربى ورد جوري دمشقي', 'مقدوس شامي بالجوز والفليفلة', 'عسل طبيعي جبلي', 'سمن بقري بلدي', 'جبنة شلل سورية', 'أرز بسمتي هندي فاخر', 'برغل خشن بلدي', 'عدس أحمر مجروش', 'حمص حب درجة أولى', 'شاي سيلاني فاخر', 'مكسرات مشكلة محمصة', 'فستق حلبي مملح', 'زيت دوار الشمس نقي', 'طحينة سمسم بلدي', 'حلاوة طحينية بالفستق'],
+                    brands: ['خيرات الشام', 'مزارع الغوطة', 'ريف دمشق', 'الأصيل', 'البركة', 'زهرة الياسمين', 'أبو الهول', 'النسيم', 'النخبة الغذائية', 'كنوز الأرض'],
+                    specs: ['عصرة أولى على البارد', 'وزن 1 كغ - جودة ممتازة', 'عبوة 500 غ - طبيعي 100%', 'إنتاج جديد ومضمون', 'خالٍ من المواد الحافظة', 'عبوة عائلية اقتصادية', 'مذاق بلدي أصيل', 'تعبئة وتغليف محكم', 'مفحوص ومعتمد غذائياً', 'مصدر طبيعي وصحي'],
+                    emojis: ['🫒', '🌿', '☕', '🍯', '🫙', '🧈', '🧀', '🍚', '🥜', '🍵', '🥫', '🌶️'],
+                    minPrice: 20000, maxPrice: 320000
+                },
+                'عطور وعناية': {
+                    items: ['عطر الياسمين الدمشقي', 'صابون غار حلبي أصلي', 'زيت ورد جوري طبيعي', 'كريم مرطب للوجه واليدين', 'شامبو عشبي مغذي', 'عطر عود ملكي فاخر', 'مسك أبيض صافي', 'غسول وجه لطيف للبشرة', 'سيروم فيتامين C للبشرة', 'مزيل عرق طبيعي', 'بلسم شعر بالأرغان', 'ماسك طين طبيعي للوجه', 'زيت زيتون تجميلي للشعر', 'معطر جو برائحة الياسمين', 'كريم واقي شمس SPF50', 'مرطب شفاه بزبدة الشيا', 'مجموعة عناية بالبشرة', 'عطر رجالي خشبي فاخر', 'عطر نسائي زهري ناعم', 'جل استحمام معطر'],
+                    brands: ['عطور الشام', 'ياسمين دمشق', 'صابون الغار الأصلي', 'سحر الشرق', 'نيرفانا', 'روزا دمشق', 'الملكة للعناية', 'طبيعة سورية', 'أروما', 'عود السلطان'],
+                    specs: ['50 مل - ثبات عالي طوال اليوم', 'طبيعي 100% ومناسب للبشرة الحساسة', '100 مل - رائحة فواحة ومميزة', 'غني بالزيوت والفيتامينات', 'زجاجة أنيقة مناسبة للإهداء', 'تركيبة فرنسية بلمسة شرقية', 'خالٍ من البارابين والكيماويات', 'نتائج فعالة وسريعة', 'عبوة اقتصادية عملية', 'رائحة تدوم أكثر من 24 ساعة'],
+                    emojis: ['🌸', '🧼', '🧴', '🌹', '✨', '🫧', '💧', '🪞', '🌺', '🪻'],
+                    minPrice: 25000, maxPrice: 390000
+                }
+            };
+
+            const categoryOrder = ['كهربائيات', 'حلويات شامية', 'أزياء ومستلزمات', 'مواد غذائية', 'عطور وعناية'];
+
+            categoryOrder.forEach(cat => {
+                const bp = blueprints[cat];
+                for (let i = 0; i < 500; i++) {
+                    const itemBase = bp.items[i % bp.items.length];
+                    const brand = bp.brands[Math.floor(i / bp.items.length) % bp.brands.length];
+                    const spec = bp.specs[(i * 7 + Math.floor(i / 5)) % bp.specs.length];
+                    const emoji = bp.emojis[(i * 3) % bp.emojis.length];
+
+                    // Deterministic pseudo-random price rounded to nearest 1,000 SYP
+                    const seed = (i * 2654435761 + idCounter * 97) % 1000;
+                    const priceRange = bp.maxPrice - bp.minPrice;
+                    const rawPrice = bp.minPrice + Math.floor((seed / 1000) * priceRange);
+                    const price = Math.round(rawPrice / 1000) * 1000;
+
+                    const rating = (4.1 + ((i * 13) % 10) / 10).toFixed(1);
+                    const reviewsCount = 12 + ((i * 17) % 140);
+                    const badge = badgesList[(i * 5) % badgesList.length];
+
+                    db.push({
+                        id: idCounter++,
+                        name: `${itemBase} - ${brand} #${i + 1}`,
+                        category: cat,
+                        price: price,
+                        emoji: emoji,
+                        displayEmoji: emoji,
+                        desc: `${spec}. منتج مختار بعناية من متجر تسوق في دمشق.`,
+                        badge: badge,
+                        rating: parseFloat(rating),
+                        reviewsCount: reviewsCount,
+                        isNew: i % 11 === 0
+                    });
+                }
+            });
+
+            return db;
+        }
+
+        let products = generateProductsDatabase();
+
+        let cart = [];
+        let activeCategory = 'الكل';
+        let searchQuery = '';
+        let sortBy = 'default';
+        let currentPage = 1;
+        const ITEMS_PER_PAGE = 24;
+        let lastReceiptText = '';
+
+        // ================= UTILITIES =================
+        function formatSYP(num) {
+            return Number(num).toLocaleString('en-US') + ' ل.س';
+        }
+
+        function formatUSD(sypAmount) {
+            const usd = Number(sypAmount) / exchangeRate;
+            return '$' + usd.toFixed(2);
+        }
+
+        function formatPrice(sypAmount) {
+            if (currencyMode === 'SYP') return formatSYP(sypAmount);
+            if (currencyMode === 'USD') return formatUSD(sypAmount);
+            return `${formatSYP(sypAmount)} <span class="text-[11px] font-bold text-gray-500">(${formatUSD(sypAmount)})</span>`;
+        }
+
+        function setCurrencyMode(mode) {
+            currencyMode = mode;
+            ['both', 'SYP', 'USD'].forEach(m => {
+                const btn = document.getElementById('curr-btn-' + m);
+                if (!btn) return;
+                if (m === mode) {
+                    btn.className = 'px-2 py-1 rounded-lg bg-damascus-teal text-white transition';
+                } else {
+                    btn.className = 'px-2 py-1 rounded-lg text-gray-600 hover:text-damascus-teal transition';
+                }
+            });
+            renderProducts();
+            updateCartUI();
+        }
+
+        function setExchangeRate(rate) {
+            const parsed = Number(rate);
+            if (!parsed || parsed <= 0) return;
+            exchangeRate = parsed;
+            const rateLabel = document.getElementById('header-rate-label');
+            if (rateLabel) {
+                rateLabel.textContent = `1$ = ${exchangeRate.toLocaleString('en-US')} ل.س`;
+            }
+            renderProducts();
+            updateCartUI();
+            showToast(`تم تحديث سعر الصرف إلى 1$ = ${exchangeRate.toLocaleString('en-US')} ل.س`);
+        }
+
+        function applyQuickRate(rate) {
+            const input = document.getElementById('exchange-rate-input');
+            if (input) input.value = rate;
+            setExchangeRate(rate);
+        }
+
+        function saveExchangeRate(event) {
+            event.preventDefault();
+            const input = document.getElementById('exchange-rate-input');
+            if (!input) return;
+            setExchangeRate(input.value);
+            closeModal('exchange-rate-modal');
+        }
+
+        function openExchangeRateModal() {
+            const input = document.getElementById('exchange-rate-input');
+            if (input) {
+                input.value = exchangeRate;
+            }
+            openModal('exchange-rate-modal');
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const bgClass = type === 'success' ? 'bg-damascus-teal text-white border-damascus-gold' : 'bg-red-600 text-white border-red-400';
+            const icon = type === 'success' ? 'fa-circle-check text-damascus-goldLight' : 'fa-circle-exclamation text-white';
+
+            toast.className = `${bgClass} border shadow-xl rounded-2xl px-4 py-3 text-xs sm:text-sm font-bold flex items-center gap-2.5 pointer-events-auto animate-fade-in`;
+            toast.innerHTML = `<i class="fa-solid ${icon} text-base"></i><span>${message}</span>`;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(-10px)';
+                toast.style.transition = 'all 0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        function copyTextFallback(text) {
+            const textArea = document.createElement("textarea");
+            textArea.value = text;
+            textArea.style.position = "fixed";
+            textArea.style.opacity = "0";
+            document.body.appendChild(textArea);
+            textArea.focus();
+            textArea.select();
+            try {
+                document.execCommand('copy');
+            } catch (err) {
+                console.error('Copy failed', err);
+            }
+            document.body.removeChild(textArea);
+        }
+
+        function copyShamCash() {
+            copyTextFallback(SHAM_CASH_ADDRESS);
+            showToast('تم نسخ عنوان شام كاش بنجاح! يمكنك اللصق في التطبيق الآن.');
+        }
+
+        function scrollToTop() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // ================= RENDERING =================
+        function renderCategories() {
+            const container = document.getElementById('category-tabs');
+            const totalStoreEl = document.getElementById('total-store-badge');
+            if (totalStoreEl) {
+                totalStoreEl.textContent = `${products.length.toLocaleString('en-US')} صنف`;
+            }
+
+            container.innerHTML = CATEGORIES.map(cat => {
+                const isActive = activeCategory === cat.id;
+                const count = cat.id === 'الكل'
+                    ? products.length
+                    : products.filter(p => p.category === cat.id).length;
+
+                return `
+                    <button onclick="setCategory('${cat.id}')" 
+                        class="shrink-0 flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold transition shadow-sm border ${
+                            isActive 
+                            ? 'bg-damascus-teal text-white border-damascus-teal shadow-md' 
+                            : 'bg-white text-gray-700 border-gray-200 hover:border-damascus-gold hover:text-damascus-teal'
+                        }">
+                        <i class="fa-solid ${cat.icon} ${isActive ? 'text-damascus-goldLight' : 'text-damascus-gold'}"></i>
+                        <span>${cat.label}</span>
+                        <span class="text-[10px] px-1.5 py-0.5 rounded-full ${isActive ? 'bg-white/20 text-white' : 'bg-damascus-sand text-damascus-teal'}">${count.toLocaleString('en-US')}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function getCategoryBgClass(category) {
+            const found = CATEGORIES.find(c => c.id === category);
+            return found && found.color ? found.color : 'from-damascus-sand to-damascus-cream';
+        }
+
+        function getFilteredAndSortedProducts() {
+            const q = searchQuery.trim().toLowerCase();
+            let filtered = products.filter(p => {
+                const matchCat = activeCategory === 'الكل' || p.category === activeCategory;
+                const matchSearch = !q || p.name.toLowerCase().includes(q) || p.category.toLowerCase().includes(q) || (p.desc && p.desc.toLowerCase().includes(q));
+                return matchCat && matchSearch;
+            });
+
+            if (sortBy === 'price-asc') {
+                filtered = [...filtered].sort((a, b) => a.price - b.price);
+            } else if (sortBy === 'price-desc') {
+                filtered = [...filtered].sort((a, b) => b.price - a.price);
+            } else if (sortBy === 'rating-desc') {
+                filtered = [...filtered].sort((a, b) => (b.rating || 4.5) - (a.rating || 4.5));
+            } else if (sortBy === 'newest') {
+                filtered = [...filtered].sort((a, b) => b.id - a.id);
+            }
+            return filtered;
+        }
+
+        function renderPagination(totalItems) {
+            const totalPages = Math.max(1, Math.ceil(totalItems / ITEMS_PER_PAGE));
+            if (currentPage > totalPages) currentPage = totalPages;
+
+            const infoEl = document.getElementById('pagination-info');
+            const btnsEl = document.getElementById('pagination-buttons');
+            const container = document.getElementById('pagination-controls');
+
+            if (totalItems === 0) {
+                container.classList.add('hidden');
+                return;
+            }
+            container.classList.remove('hidden');
+
+            const startIdx = (currentPage - 1) * ITEMS_PER_PAGE + 1;
+            const endIdx = Math.min(currentPage * ITEMS_PER_PAGE, totalItems);
+            infoEl.textContent = `عرض ${startIdx.toLocaleString('en-US')} - ${endIdx.toLocaleString('en-US')} من أصل ${totalItems.toLocaleString('en-US')} منتج (صفحة ${currentPage} من ${totalPages})`;
+
+            let pages = [];
+            const delta = 1;
+            pages.push(1);
+            for (let i = Math.max(2, currentPage - delta); i <= Math.min(totalPages - 1, currentPage + delta); i++) {
+                pages.push(i);
+            }
+            if (totalPages > 1) pages.push(totalPages);
+            pages = [...new Set(pages)].sort((a, b) => a - b);
+
+            let html = `
+                <button onclick="goToPage(${currentPage - 1})" ${currentPage === 1 ? 'disabled' : ''} 
+                    class="px-3 py-1.5 rounded-xl text-xs font-bold border border-gray-200 bg-white hover:bg-damascus-sand disabled:opacity-40 disabled:cursor-not-allowed transition">
+                    <i class="fa-solid fa-chevron-right ml-1"></i> السابق
+                </button>
+            `;
+
+            let prev = 0;
+            pages.forEach(p => {
+                if (prev && p - prev > 1) {
+                    html += `<span class="px-1.5 text-gray-400 text-xs font-bold">...</span>`;
+                }
+                const isActive = p === currentPage;
+                html += `
+                    <button onclick="goToPage(${p})" 
+                        class="min-w-[34px] h-8 px-2 rounded-xl text-xs font-bold transition ${
+                            isActive 
+                            ? 'bg-damascus-teal text-white shadow' 
+                            : 'bg-white border border-gray-200 text-gray-700 hover:border-damascus-gold'
+                        }">${p}</button>
+                `;
+                prev = p;
+            });
+
+            html += `
+                <button onclick="goToPage(${currentPage + 1})" ${currentPage === totalPages ? 'disabled' : ''} 
+                    class="px-3 py-1.5 rounded-xl text-xs font-bold border border-gray-200 bg-white hover:bg-damascus-sand disabled:opacity-40 disabled:cursor-not-allowed transition">
+                    التالي <i class="fa-solid fa-chevron-left mr-1"></i>
+                </button>
+            `;
+            btnsEl.innerHTML = html;
+        }
+
+        function goToPage(page) {
+            const totalItems = getFilteredAndSortedProducts().length;
+            const totalPages = Math.max(1, Math.ceil(totalItems / ITEMS_PER_PAGE));
+            if (page < 1 || page > totalPages) return;
+            currentPage = page;
+            renderProducts();
+            document.getElementById('category-tabs').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function handleSort(val) {
+            sortBy = val;
+            currentPage = 1;
+            renderProducts();
+        }
+
+        function renderProducts() {
+            const grid = document.getElementById('products-grid');
+            const emptyState = document.getElementById('empty-state');
+            const countEl = document.getElementById('product-count');
+
+            const filtered = getFilteredAndSortedProducts();
+            countEl.textContent = `${filtered.length.toLocaleString('en-US')} منتج`;
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                renderPagination(0);
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            const totalPages = Math.max(1, Math.ceil(filtered.length / ITEMS_PER_PAGE));
+            if (currentPage > totalPages) currentPage = totalPages;
+
+            const start = (currentPage - 1) * ITEMS_PER_PAGE;
+            const pageItems = filtered.slice(start, start + ITEMS_PER_PAGE);
+
+            grid.innerHTML = pageItems.map(p => {
+                const emojiDisplay = p.displayEmoji || p.emoji || '📦';
+                const bgGrad = getCategoryBgClass(p.category);
+                const visual = p.imageUrl 
+                    ? `<img src="${p.imageUrl}" alt="${p.name}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" class="w-full h-36 object-cover rounded-2xl"><div class="hidden w-full h-36 rounded-2xl bg-gradient-to-br ${bgGrad} items-center justify-center text-6xl">${emojiDisplay}</div>`
+                    : `<div class="w-full h-36 rounded-2xl bg-gradient-to-br ${bgGrad} flex items-center justify-center text-6xl border border-damascus-gold/15">${emojiDisplay}</div>`;
+
+                const ratingVal = p.rating ? p.rating.toFixed(1) : '4.5';
+
+                return `
+                    <article class="bg-white rounded-3xl p-3.5 border border-gray-100 shadow-sm hover:shadow-xl hover:-translate-y-1 transition duration-300 flex flex-col justify-between group">
+                        <div>
+                            <div class="relative mb-3">
+                                ${visual}
+                                ${p.badge ? `<span class="absolute top-2.5 right-2.5 bg-damascus-dark/90 text-damascus-goldLight text-[10px] font-bold px-2.5 py-1 rounded-full shadow">${p.badge}</span>` : ''}
+                                <span class="absolute bottom-2.5 left-2.5 bg-white/95 backdrop-blur-sm text-damascus-teal text-[10px] font-bold px-2.5 py-0.5 rounded-full shadow-sm">${p.category}</span>
+                                <span class="absolute top-2.5 left-2.5 bg-white/95 text-amber-600 text-[10px] font-extrabold px-2 py-0.5 rounded-full shadow-sm flex items-center gap-1">
+                                    <i class="fa-solid fa-star text-[9px]"></i> ${ratingVal}
+                                </span>
+                            </div>
+                            <h4 class="font-display font-bold text-sm sm:text-base text-gray-800 leading-snug mb-1 group-hover:text-damascus-teal transition line-clamp-1">${p.name}</h4>
+                            <p class="text-xs text-gray-500 leading-relaxed line-clamp-2 mb-3">${p.desc || ''}</p>
+                        </div>
+                        <div class="flex items-center justify-between gap-2 pt-2 border-t border-gray-50">
+                            <div>
+                                <span class="block text-[10px] text-gray-400">السعر</span>
+                                <span class="font-display font-extrabold text-sm sm:text-base text-damascus-teal">${formatPrice(p.price)}</span>
+                            </div>
+                            <button onclick="addToCart(${p.id})" class="bg-damascus-teal hover:bg-damascus-light active:scale-95 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl transition shadow-sm flex items-center gap-1.5">
+                                <i class="fa-solid fa-cart-plus text-damascus-goldLight"></i>
+                                <span>أضف للسلة</span>
+                            </button>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+
+            renderPagination(filtered.length);
+        }
+
+        function setCategory(catId) {
+            activeCategory = catId;
+            currentPage = 1;
+            renderCategories();
+            renderProducts();
+        }
+
+        function handleSearch(val) {
+            searchQuery = val;
+            currentPage = 1;
+            document.getElementById('desktop-search').value = val;
+            document.getElementById('mobile-search').value = val;
+            renderProducts();
+        }
+
+        // ================= CART LOGIC =================
+        function addToCart(productId) {
+            const product = products.find(p => p.id === productId);
+            if (!product) return;
+
+            const existing = cart.find(item => item.id === productId && !item.isCustom);
+            if (existing) {
+                existing.qty += 1;
+            } else {
+                cart.push({ ...product, qty: 1, isCustom: false });
+            }
+            updateCartUI();
+            showToast(`تمت إضافة "${product.name}" إلى السلة`);
+        }
+
+        function addCustomItemToCart(event) {
+            event.preventDefault();
+            const name = document.getElementById('custom-name').value.trim();
+            const category = document.getElementById('custom-category').value;
+            const price = parseInt(document.getElementById('custom-price').value, 10) || 0;
+            const notes = document.getElementById('custom-notes').value.trim();
+
+            if (!name || price <= 0) return;
+
+            cart.push({
+                id: 'custom-' + Date.now(),
+                name: name,
+                category: category,
+                price: price,
+                emoji: '✨',
+                desc: notes || 'طلب مخصص',
+                qty: 1,
+                isCustom: true
+            });
+
+            event.target.reset();
+            closeModal('custom-item-modal');
+            updateCartUI();
+            showToast(`تمت إضافة طلبك المخصص "${name}" إلى السلة`);
+            openCart();
+        }
+
+        function updateQty(id, delta) {
+            const idx = cart.findIndex(item => item.id == id);
+            if (idx === -1) return;
+            cart[idx].qty += delta;
+            if (cart[idx].qty <= 0) {
+                cart.splice(idx, 1);
+            }
+            updateCartUI();
+        }
+
+        function removeFromCart(id) {
+            cart = cart.filter(item => item.id != id);
+            updateCartUI();
+        }
+
+        function getCartTotals() {
+            const subtotal = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+            const delivery = cart.length > 0 ? DELIVERY_FEE : 0;
+            const total = subtotal + delivery;
+            const count = cart.reduce((sum, item) => sum + item.qty, 0);
+            return { subtotal, delivery, total, count };
+        }
+
+        function updateCartUI() {
+            const { subtotal, delivery, total, count } = getCartTotals();
+
+            document.getElementById('header-cart-badge').textContent = count;
+            document.getElementById('mobile-cart-badge').textContent = count;
+            document.getElementById('cart-subtitle').textContent = `${count} منتجات مختارة`;
+            document.getElementById('cart-subtotal').innerHTML = formatPrice(subtotal);
+            document.getElementById('cart-delivery').innerHTML = formatPrice(delivery);
+            document.getElementById('cart-total').innerHTML = formatPrice(total);
+            document.getElementById('checkout-total-badge').innerHTML = formatPrice(total);
+
+            const checkoutBtn = document.getElementById('checkout-btn');
+            checkoutBtn.disabled = cart.length === 0;
+
+            const container = document.getElementById('cart-items-container');
+            if (cart.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-12 text-gray-500">
+                        <div class="text-5xl mb-3 opacity-70">🛒</div>
+                        <p class="font-bold text-sm text-gray-700">سلة التسوق فارغة حالياً</p>
+                        <p class="text-xs mt-1">أضف منتجات من المتجر أو اطلب منتجاً مخصصاً للبدء.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = cart.map(item => `
+                <div class="bg-white rounded-2xl p-3 border border-gray-100 shadow-sm flex items-center gap-3">
+                    <div class="w-12 h-12 rounded-xl bg-damascus-sand flex items-center justify-center text-2xl shrink-0">
+                        ${item.displayEmoji || item.emoji || '📦'}
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-start justify-between gap-1">
+                            <h5 class="font-bold text-xs sm:text-sm text-gray-800 truncate">${item.name}</h5>
+                            <button onclick="removeFromCart('${item.id}')" class="text-gray-400 hover:text-red-500 p-1"><i class="fa-solid fa-trash-can text-xs"></i></button>
+                        </div>
+                        <div class="flex items-center gap-1.5 mt-0.5">
+                            <span class="text-[10px] bg-damascus-teal/10 text-damascus-teal font-bold px-1.5 py-0.5 rounded">${item.category}</span>
+                            ${item.isCustom ? `<span class="text-[10px] bg-amber-100 text-amber-800 font-bold px-1.5 py-0.5 rounded">مخصص</span>` : ''}
+                        </div>
+                        <div class="flex items-center justify-between mt-2">
+                            <span class="font-bold text-xs text-damascus-teal">${formatPrice(item.price * item.qty)}</span>
+                            <div class="flex items-center gap-2 bg-gray-100 rounded-lg px-1.5 py-0.5">
+                                <button onclick="updateQty('${item.id}', -1)" class="w-6 h-6 rounded bg-white shadow-sm text-gray-700 font-bold flex items-center justify-center hover:text-red-600">-</button>
+                                <span class="text-xs font-extrabold min-w-[16px] text-center">${item.qty}</span>
+                                <button onclick="updateQty('${item.id}', 1)" class="w-6 h-6 rounded bg-white shadow-sm text-gray-700 font-bold flex items-center justify-center hover:text-damascus-teal">+</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // ================= MODALS & DRAWER =================
+        function openCart() {
+            document.getElementById('cart-overlay').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+        function closeCart() {
+            document.getElementById('cart-overlay').classList.add('hidden');
+            document.body.style.overflow = '';
+        }
+        function openModal(id) {
+            document.getElementById(id).classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+        function closeModal(id) {
+            document.getElementById(id).classList.add('hidden');
+            document.body.style.overflow = '';
+        }
+
+        function openCheckout() {
+            if (cart.length === 0) return;
+            closeCart();
+            updateCartUI();
+            openModal('checkout-modal');
+        }
+
+        // ================= CHECKOUT & RECEIPT =================
+        function previewReceipt(event) {
+            const file = event.target.files[0];
+            const box = document.getElementById('receipt-preview-box');
+            const img = document.getElementById('receipt-preview-img');
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    img.src = e.target.result;
+                    box.classList.remove('hidden');
+                    box.classList.add('flex');
+                };
+                reader.readAsDataURL(file);
+            } else {
+                box.classList.add('hidden');
+                box.classList.remove('flex');
+            }
+        }
+
+        function submitOrder(event) {
+            event.preventDefault();
+            if (cart.length === 0) return;
+
+            const name = document.getElementById('cust-name').value.trim();
+            const phone = document.getElementById('cust-phone').value.trim();
+            const address = document.getElementById('cust-address').value.trim();
+            const notes = document.getElementById('cust-notes').value.trim();
+            const txRef = document.getElementById('tx-ref').value.trim();
+
+            const { subtotal, delivery, total } = getCartTotals();
+            const orderId = 'DM-' + Math.floor(100000 + Math.random() * 900000);
+
+            const itemsHtml = cart.map(item => `
+                <div class="flex justify-between text-xs py-1.5 border-b border-gray-100">
+                    <span>${item.name} × <strong>${item.qty}</strong></span>
+                    <span class="font-bold text-damascus-teal">${formatPrice(item.price * item.qty)}</span>
+                </div>
+            `).join('');
+
+            const receiptContent = document.getElementById('receipt-content');
+            receiptContent.innerHTML = `
+                <div class="bg-damascus-cream p-3.5 rounded-2xl border border-damascus-gold/30 flex items-center justify-between">
+                    <span class="text-xs text-gray-600 font-bold">رقم الطلب:</span>
+                    <span class="font-mono font-extrabold text-base text-damascus-teal">${orderId}</span>
+                </div>
+                <div class="space-y-1.5 text-xs">
+                    <p><strong class="text-gray-700">الاسم:</strong> ${name}</p>
+                    <p><strong class="text-gray-700">رقم التواصل:</strong> <span dir="ltr">${phone}</span></p>
+                    <p><strong class="text-gray-700">العنوان:</strong> ${address}</p>
+                    ${notes ? `<p><strong class="text-gray-700">ملاحظات:</strong> ${notes}</p>` : ''}
+                </div>
+                <div class="bg-amber-50 p-3 rounded-xl border border-damascus-gold/30 text-xs space-y-1">
+                    <p class="font-bold text-damascus-dark">تفاصيل الدفع (شام كاش):</p>
+                    <p class="font-mono text-[11px] break-all" dir="ltr">${SHAM_CASH_ADDRESS}</p>
+                    <p><strong class="text-gray-700">رقم عملية التحويل:</strong> <span class="font-mono font-bold text-damascus-teal">${txRef}</span></p>
+                </div>
+                <div>
+                    <h5 class="font-bold text-xs text-gray-700 mb-1">المنتجات المطلوبة:</h5>
+                    ${itemsHtml}
+                    <div class="flex justify-between text-xs pt-2 text-gray-600">
+                        <span>المجموع الفرعي:</span><span>${formatPrice(subtotal)}</span>
+                    </div>
+                    <div class="flex justify-between text-xs py-1 text-gray-600">
+                        <span>التوصيل داخل دمشق:</span><span>${formatPrice(delivery)}</span>
+                    </div>
+                    <div class="flex justify-between text-sm font-extrabold text-damascus-teal pt-2 border-t border-gray-200">
+                        <span>الإجمالي المدفوع:</span><span>${formatPrice(total)}</span>
+                    </div>
+                </div>
+            `;
+
+            lastReceiptText = `طلب جديد - تسوق في دمشق\nرقم الطلب: ${orderId}\nالاسم: ${name}\nالهاتف: ${phone}\nالعنوان: ${address}\nرقم تحويل شام كاش: ${txRef}\nالإجمالي: ${formatSYP(total)} (${formatUSD(total)})\nالمنتجات:\n` + cart.map(i => `- ${i.name} (x${i.qty})`).join('\n');
+
+            // Reset cart & form
+            cart = [];
+            updateCartUI();
+            document.getElementById('checkout-form').reset();
+            document.getElementById('receipt-preview-box').classList.add('hidden');
+            closeModal('checkout-modal');
+            openModal('receipt-modal');
+        }
+
+        function copyReceiptText() {
+            copyTextFallback(lastReceiptText);
+            showToast('تم نسخ ملخص الطلب بنجاح!');
+        }
+
+        // ================= ADMIN ADD PRODUCT =================
+        function addNewStoreProduct(event) {
+            event.preventDefault();
+            const name = document.getElementById('new-prod-name').value.trim();
+            const category = document.getElementById('new-prod-cat').value;
+            const price = parseInt(document.getElementById('new-prod-price').value, 10) || 0;
+            const emoji = document.getElementById('new-prod-emoji').value.trim() || '📦';
+            const imageUrl = document.getElementById('new-prod-img').value.trim();
+            const desc = document.getElementById('new-prod-desc').value.trim();
+
+            if (!name || price <= 0) return;
+
+            products.unshift({
+                id: Date.now(),
+                name,
+                category,
+                price,
+                emoji,
+                displayEmoji: emoji,
+                imageUrl: imageUrl || '',
+                desc: desc || 'منتج مضاف حديثاً إلى متجر تسوق في دمشق.',
+                badge: 'جديد'
+            });
+
+            event.target.reset();
+            closeModal('add-product-modal');
+            setCategory('الكل');
+            showToast(`تمت إضافة "${name}" إلى المتجر بنجاح!`);
+        }
+
+        // ================= INIT =================
+        window.addEventListener('DOMContentLoaded', () => {
+            renderCategories();
+            renderProducts();
+            updateCartUI();
+        });
+    </script>
+</body>
+</html>
